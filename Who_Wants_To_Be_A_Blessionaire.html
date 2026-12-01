@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Who Wants To Be A Blessionaire - Kuis Interaktif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel (untuk judul megah) & Plus Jakarta Sans (untuk keterbacaan tinggi) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Cinzel', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#040814',
+                            900: '#08112b',
+                            800: '#0e1d47',
+                            700: '#162c69',
+                        },
+                        gold: {
+                            300: '#fde047',
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'float': 'float 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': { boxShadow: '0 0 10px rgba(234, 179, 8, 0.3), inset 0 0 8px rgba(234, 179, 8, 0.2)' },
+                            '100%': { boxShadow: '0 0 25px rgba(250, 204, 21, 0.7), inset 0 0 15px rgba(250, 204, 21, 0.4)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at 50% 15%, #162c69 0%, #08112b 55%, #040814 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Efek Garis dan Bingkai Khas Millionaire / Blessionaire */
+        .blessionaire-box {
+            background: linear-gradient(180deg, rgba(14, 29, 71, 0.92) 0%, rgba(8, 17, 43, 0.96) 100%);
+            border: 2px solid #eab308;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(253, 224, 71, 0.3);
+        }
+
+        .option-card {
+            background: linear-gradient(90deg, #08112b 0%, #122459 50%, #08112b 100%);
+            border: 2px solid #ca8a04;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .option-card:hover:not(.disabled-option) {
+            border-color: #fde047;
+            background: linear-gradient(90deg, #0e1d47 0%, #1e3a8a 50%, #0e1d47 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
+        }
+
+        .option-correct {
+            background: linear-gradient(90deg, #064e3b 0%, #10b981 50%, #064e3b 100%) !important;
+            border-color: #6ee7b7 !important;
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.7) !important;
+            animation: pulse-fast 0.6s ease-in-out 3;
+        }
+
+        .option-eliminated {
+            opacity: 0.22;
+            filter: grayscale(100%);
+            pointer-events: none;
+            border-color: #334155 !important;
+        }
+
+        @keyframes pulse-fast {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.015); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #040814;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ca8a04;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #facc15;
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold-500 selection:text-navy-950 flex flex-col">
+
+    <!-- Canvas untuk Efek Konfeti di Akhir Permainan -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- HEADER UTAMA -->
+    <header class="w-full border-b border-gold-500/30 bg-navy-950/80 backdrop-blur-md sticky top-0 z-40 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo & Judul -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full bg-gradient-to-br from-gold-300 via-gold-500 to-amber-700 p-0.5 shadow-lg shadow-gold-500/30 flex items-center justify-center">
+                    <div class="w-full h-full rounded-full bg-navy-900 flex items-center justify-center">
+                        <!-- Ikon Salib Emas SVG -->
+                        <svg class="w-6 h-6 text-gold-400" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M10.5 2h3v6h6v3h-6v11h-3V11h-6V8h6V2z"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="font-display font-black text-lg sm:text-xl md:text-2xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-yellow-200 to-gold-500 drop-shadow">
+                        WHO WANTS TO BE A BLESSIONAIRE
+                    </h1>
+                    <p class="text-xs text-blue-200/80 font-medium tracking-wide">Kuis Keluarga Katolik &bull; Edisi Berkat &amp; Ekaristi</p>
+                </div>
+            </div>
+
+            <!-- Kontrol Audio & Status Global -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span id="header-stage-badge" class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-navy-800 border border-gold-500/40 text-gold-300">
+                    Persiapan Lobby
+                </span>
+
+                <button id="btn-sound-toggle" onclick="toggleAudio()" title="Aktifkan/Matikan Efek Suara" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/40 text-gold-300 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                    <span id="sound-icon">🔊</span>
+                    <span id="sound-label" class="hidden md:inline">Suara Aktif</span>
+                </button>
+
+                <button id="btn-rules-modal" onclick="toggleRulesModal(true)" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-blue-400/30 text-blue-100 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                    <span>📜</span>
+                    <span class="hidden sm:inline">Aturan</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA APLIKASI -->
+    <main class="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-6 flex flex-col">
+
+        <!-- ============================================================== -->
+        <!-- LAYAR 1: LOBBY & PENGATURAN KELOMPOK                           -->
+        <!-- ============================================================== -->
+        <section id="screen-lobby" class="my-auto py-4 space-y-6">
+            <div class="text-center max-w-3xl mx-auto space-y-2">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-300 text-xs font-bold uppercase tracking-widest mb-1">
+                    <span>✨</span> Panel Fasilitator &amp; Pendaftaran Kelompok <span>✨</span>
+                </div>
+                <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white">
+                    Selamat Datang di <span class="text-gold-400">Blessionaire!</span>
+                </h2>
+                <p class="text-blue-200 text-sm sm:text-base">
+                    Daftarkan kelompok yang bertanding. Setiap kelompok akan berlomba menjawab 10 pertanyaan seputar iman Katolik, keluarga, dan Ekaristi dengan ketepatan dan kecepatan terbaik!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Kolom Kiri: Setup Daftar Kelompok -->
+                <div class="lg:col-span-7 blessionaire-box rounded-2xl p-5 sm:p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gold-500/30 pb-3">
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-bold text-gold-300 flex items-center gap-2">
+                                <span>👥</span> Daftar Kelompok Peserta
+                            </h3>
+                            <p class="text-xs text-blue-200/80">Minimal 2 kelompok untuk memulai pertandingan.</p>
+                        </div>
+                        <button onclick="addTeamInput()" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm shadow-lg shadow-gold-500/20 transition flex items-center gap-1.5 cursor-pointer">
+                            <span>+</span> Tambah Kelompok
+                        </button>
+                    </div>
+
+                    <!-- Container Input Kelompok -->
+                    <div id="lobby-teams-list" class="space-y-3 max-h-[360px] overflow-y-auto pr-1">
+                        <!-- Diisi otomatis via JS -->
+                    </div>
+
+                    <div id="lobby-error-msg" class="hidden p-3 rounded-xl bg-red-950/80 border border-red-500 text-red-200 text-sm font-medium">
+                    </div>
+
+                    <div class="pt-2">
+                        <button onclick="startGame()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-gold-500 via-yellow-400 to-gold-500 hover:from-gold-400 hover:to-yellow-300 text-navy-950 font-display font-black text-lg sm:text-xl tracking-wider shadow-xl shadow-gold-500/30 transition transform hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center gap-3 cursor-pointer">
+                            <span>🚀</span> MULAI PERMAINAN BLESSIONAIRE
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Aturan & 3 Lifelines -->
+                <div class="lg:col-span-5 blessionaire-box rounded-2xl p-5 sm:p-6 space-y-5">
+                    <h3 class="text-lg sm:text-xl font-bold text-gold-300 border-b border-gold-500/30 pb-3 flex items-center gap-2">
+                        <span>📖</span> Aturan &amp; 3 Bantuan (Lifelines)
+                    </h3>
+
+                    <ul class="space-y-2.5 text-sm text-blue-100">
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold-400 font-bold">1.</span>
+                            <span>Terdapat <strong>10 Soal (Tangga Berkat)</strong> dengan <strong>Checkpoint pada Soal ke-5</strong>.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold-400 font-bold">2.</span>
+                            <span>Fasilitator membacakan soal terlebih dahulu, lalu menekan <strong>"Mulai Timer"</strong> untuk membuka jawaban kelompok.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-gold-400 font-bold">3.</span>
+                            <span>Peringkat ditentukan oleh <strong>Jumlah Jawaban Benar Terbanyak</strong>, dan jika seri ditentukan oleh <strong>Total Waktu Tercepat</strong> (termasuk durasi bantuan).</span>
+                        </li>
+                    </ul>
+
+                    <div class="space-y-3 pt-1">
+                        <p class="text-xs font-bold uppercase tracking-wider text-gold-400">Jatah Bantuan (Masing-masing 1x per Kelompok):</p>
+                        
+                        <div class="p-3 rounded-xl bg-navy-900/90 border border-blue-400/30 flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-blue-600/30 border border-blue-400 flex items-center justify-center text-xl shrink-0">🗣️</div>
+                            <div>
+                                <h4 class="font-bold text-blue-200 text-sm">Tanya Komunitas (Ask The Audience)</h4>
+                                <p class="text-xs text-blue-300/80 mt-0.5">Diskusi internal kelompok selama <strong>30 detik</strong> (timer berjalan &amp; durasi tercatat pada waktu kelompok).</p>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-navy-900/90 border border-purple-400/30 flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-purple-600/30 border border-purple-400 flex items-center justify-center text-xl shrink-0">🙏</div>
+                            <div>
+                                <h4 class="font-bold text-purple-200 text-sm">Doa Dulu (50:50 / Clue)</h4>
+                                <p class="text-xs text-blue-300/80 mt-0.5">Fasilitator memberikan petunjuk/clue khusus atau menghilangkan 2 jawaban salah (durasi penggunaan tercatat).</p>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-navy-900/90 border border-emerald-400/30 flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-600/30 border border-emerald-400 flex items-center justify-center text-xl shrink-0">🤝</div>
+                            <div>
+                                <h4 class="font-bold text-emerald-200 text-sm">Minta Bantuan Teman (Call A Friend)</h4>
+                                <p class="text-xs text-blue-300/80 mt-0.5">Meminta masukan dari <strong>1 kelompok lain</strong> selama timer bantuan berjalan (durasi tercatat).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- LAYAR 2: ARENA PERTANDINGAN (SOAL 1 - 10)                      -->
+        <!-- ============================================================== -->
+        <section id="screen-game" class="hidden flex-1 flex flex-col gap-5">
+            
+            <!-- Grid Utama: Kiri (Soal, Pilihan, Panel Kelompok) & Kanan (Tangga Berkat) -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                
+                <!-- KOLOM KIRI / TENGAH (9 Kolom di layar besar) -->
+                <div class="xl:col-span-9 space-y-5">
+                    
+                    <!-- Bar Atas: Info Level Soal, Stopwatch Presisi, dan Tombol Fase Fasilitator -->
+                    <div class="blessionaire-box rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+                        <!-- Info Level -->
+                        <div class="flex items-center gap-3 text-center md:text-left">
+                            <div class="w-12 h-12 rounded-2xl bg-gold-500/20 border-2 border-gold-400 flex flex-col items-center justify-center shrink-0">
+                                <span class="text-[10px] uppercase font-bold text-gold-300 leading-none">Soal</span>
+                                <span id="q-number-badge" class="font-display font-black text-xl text-white leading-tight">1</span>
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-center md:justify-start gap-2">
+                                    <span id="q-level-title" class="font-display font-bold text-base sm:text-lg text-gold-300">Level 1 — Berkat Kasih</span>
+                                    <span id="q-checkpoint-tag" class="hidden px-2 py-0.5 rounded bg-amber-500 text-navy-950 text-[10px] font-black uppercase">Checkpoint</span>
+                                </div>
+                                <p id="phase-instruction" class="text-xs sm:text-sm text-blue-200 mt-0.5">
+                                    Fase 1: Fasilitator membacakan soal. Timer belum berjalan.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Stopwatch & Tombol Kontrol Fase -->
+                        <div class="flex flex-wrap items-center justify-center gap-3 w-full md:w-auto">
+                            <!-- Display Stopwatch -->
+                            <div class="px-4 py-2 rounded-xl bg-navy-950 border-2 border-gold-500/50 flex items-center gap-2.5 min-w-[145px] justify-center">
+                                <span id="stopwatch-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+                                <span id="stopwatch-display" class="font-mono text-2xl sm:text-3xl font-extrabold text-gold-300 tracking-wider">00.00</span>
+                                <span class="text-xs text-gold-400/80 font-bold">dtk</span>
+                            </div>
+
+                            <!-- Tombol Utama Fasilitator (Dinamis sesuai fase) -->
+                            <button id="btn-phase-action" onclick="handlePhaseAction()" class="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-600/30 transition transform active:scale-95 flex items-center gap-2 cursor-pointer">
+                                <span>▶️</span>
+                                <span id="btn-phase-text">Mulai Timer / Buka Jawaban</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Kotak Pertanyaan & Clue Doa Dulu -->
+                    <div class="blessionaire-box rounded-2xl p-5 sm:p-7 relative overflow-hidden">
+                        <!-- Dekorasi Salib Samar di Latar -->
+                        <svg class="w-32 h-32 text-gold-400/5 absolute -right-4 -bottom-4 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M10.5 2h3v6h6v3h-6v11h-3V11h-6V8h6V2z"/>
+                        </svg>
+
+                        <p class="text-xs uppercase tracking-widest text-gold-400/80 font-bold mb-2">Pertanyaan:</p>
+                        <h2 id="question-text" class="text-xl sm:text-2xl md:text-[26px] font-bold text-white leading-snug">
+                            Memuat pertanyaan...
+                        </h2>
+
+                        <!-- Box Clue Doa Dulu (Muncul jika diaktifkan) -->
+                        <div id="clue-banner" class="hidden mt-4 p-3.5 rounded-xl bg-purple-950/90 border border-purple-400/70 flex items-start gap-3 animate-fade-in">
+                            <span class="text-xl">🙏</span>
+                            <div>
+                                <p class="text-xs font-extrabold uppercase tracking-wider text-purple-300">Petunjuk "Doa Dulu" (Clue Fasilitator):</p>
+                                <p id="clue-text" class="text-sm sm:text-base text-white font-medium mt-0.5"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4 Pilihan Jawaban (A, B, C, D) -->
+                    <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        <!-- Option A -->
+                        <div id="opt-card-A" class="option-card rounded-2xl p-4 flex items-center gap-3.5">
+                            <span class="w-9 h-9 rounded-xl bg-gold-500/20 border border-gold-400 text-gold-300 font-display font-black text-lg flex items-center justify-center shrink-0">A</span>
+                            <span id="opt-text-A" class="text-sm sm:text-base font-semibold text-white leading-snug">Opsi A</span>
+                        </div>
+                        <!-- Option B -->
+                        <div id="opt-card-B" class="option-card rounded-2xl p-4 flex items-center gap-3.5">
+                            <span class="w-9 h-9 rounded-xl bg-gold-500/20 border border-gold-400 text-gold-300 font-display font-black text-lg flex items-center justify-center shrink-0">B</span>
+                            <span id="opt-text-B" class="text-sm sm:text-base font-semibold text-white leading-snug">Opsi B</span>
+                        </div>
+                        <!-- Option C -->
+                        <div id="opt-card-C" class="option-card rounded-2xl p-4 flex items-center gap-3.5">
+                            <span class="w-9 h-9 rounded-xl bg-gold-500/20 border border-gold-400 text-gold-300 font-display font-black text-lg flex items-center justify-center shrink-0">C</span>
+                            <span id="opt-text-C" class="text-sm sm:text-base font-semibold text-white leading-snug">Opsi C</span>
+                        </div>
+                        <!-- Option D -->
+                        <div id="opt-card-D" class="option-card rounded-2xl p-4 flex items-center gap-3.5">
+                            <span class="w-9 h-9 rounded-xl bg-gold-500/20 border border-gold-400 text-gold-300 font-display font-black text-lg flex items-center justify-center shrink-0">D</span>
+                            <span id="opt-text-D" class="text-sm sm:text-base font-semibold text-white leading-snug">Opsi D</span>
+                        </div>
+                    </div>
+
+                    <!-- Banner Hasil Soal (Muncul pada Fase 3 setelah Jawaban Dikunci) -->
+                    <div id="question-result-banner" class="hidden blessionaire-box rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 bg-gradient-to-r from-emerald-950/90 via-navy-900 to-emerald-950/90">
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div class="flex items-center gap-3.5 text-center sm:text-left">
+                                <div class="w-12 h-12 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-2xl shrink-0">
+                                    ⚡
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold uppercase tracking-wider text-emerald-300">Hasil Soal Ini</p>
+                                    <h4 id="fastest-winner-text" class="text-base sm:text-lg font-extrabold text-white">
+                                        Memuat hasil...
+                                    </h4>
+                                    <p id="question-summary-subtext" class="text-xs text-blue-200 mt-0.5"></p>
+                                </div>
+                            </div>
+                            <button onclick="goToNextStep()" id="btn-next-question" class="px-6 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-sm sm:text-base shadow-lg transition shrink-0 cursor-pointer">
+                                Lanjut Soal Berikutnya &rarr;
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PANEL KONTROL KELOMPOK (Pencatatan Jawaban & Lifelines) -->
+                    <div class="blessionaire-box rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gold-500/30 pb-3">
+                            <div>
+                                <h3 class="text-base sm:text-lg font-bold text-gold-300 flex items-center gap-2">
+                                    <span>🎛️</span> Panel Kontrol Kelompok
+                                </h3>
+                                <p class="text-xs text-blue-200/80">Klik <strong>A / B / C / D</strong> saat kelompok menjawab untuk mengunci waktu &amp; pilihan otomatis.</p>
+                            </div>
+                            <div id="answered-counter" class="px-3 py-1 rounded-full bg-navy-950 border border-gold-500/40 text-xs font-bold text-gold-300">
+                                0 / 0 Kelompok Menjawab
+                            </div>
+                        </div>
+
+                        <!-- Grid Kartu Kelompok -->
+                        <div id="teams-control-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                            <!-- Dirender secara dinamis oleh JS -->
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- KOLOM KANAN: TANGGA BERKAT (3 Kolom di layar besar) -->
+                <aside class="xl:col-span-3 blessionaire-box rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between border-b border-gold-500/30 pb-2.5">
+                        <h3 class="font-display font-bold text-sm sm:text-base text-gold-300 flex items-center gap-2">
+                            <span>🪜</span> TANGGA BERKAT
+                        </h3>
+                        <span class="text-[11px] text-blue-200/70">10 Tingkat</span>
+                    </div>
+
+                    <!-- Daftar 10 Tingkat Tangga Berkat (dari Level 10 di atas ke Level 1 di bawah) -->
+                    <div id="blessing-ladder-list" class="space-y-1.5">
+                        <!-- Dirender via JS -->
+                    </div>
+
+                    <div class="pt-2 border-t border-gold-500/20 text-center">
+                        <p class="text-[11px] italic text-gold-200/80">
+                            "Berkat terbesar adalah keluarga yang hidup dalam kasih Tuhan"
+                        </p>
+                    </div>
+                </aside>
+
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- LAYAR 3: REKAPITULASI CHECKPOINT PERTAMA (SETELAH SOAL 5)      -->
+        <!-- ============================================================== -->
+        <section id="screen-checkpoint" class="hidden my-auto py-4 space-y-6">
+            <div class="blessionaire-box rounded-3xl p-6 sm:p-8 max-w-5xl mx-auto space-y-6 border-2 border-gold-400">
+                <div class="text-center space-y-2">
+                    <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black uppercase tracking-widest">
+                        <span>🛡️</span> Checkpoint Tangga Berkat Level 5 <span>🛡️</span>
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-4xl font-black text-gold-300">
+                        REKAPITULASI CHECKPOINT PERTAMA
+                    </h2>
+                    <p class="text-blue-200 text-sm sm:text-base">
+                        Klasemen Sementara Babak 1 (Soal 1 – 5: Berkat Kasih hingga Berkat Kemurahan)
+                    </p>
+                </div>
+
+                <!-- Tabel Klasemen Checkpoint -->
+                <div class="overflow-x-auto rounded-2xl border border-gold-500/40 bg-navy-950/70">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-navy-800/90 text-gold-300 text-xs uppercase tracking-wider border-b border-gold-500/30">
+                                <th class="py-3.5 px-4 text-center w-16">Peringkat</th>
+                                <th class="py-3.5 px-4">Nama Kelompok</th>
+                                <th class="py-3.5 px-4 text-center">Jawaban Benar</th>
+                                <th class="py-3.5 px-4 text-right">Total Waktu</th>
+                                <th class="py-3.5 px-4 text-right hidden sm:table-cell">Rata-rata / Soal</th>
+                                <th class="py-3.5 px-4 text-center">Status Bantuan (Lifelines)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="checkpoint-table-body" class="divide-y divide-blue-900/50 text-sm">
+                            <!-- Diisi via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                    <p class="text-xs text-blue-300 text-center sm:text-left">
+                        * Urutan peringkat berdasarkan <strong>Jumlah Benar Terbanyak</strong>, lalu <strong>Total Waktu Tercepat</strong> (termasuk durasi bantuan).
+                    </p>
+                    <button onclick="continueToRound2()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-gold-500 via-yellow-400 to-gold-500 hover:from-gold-400 hover:to-yellow-300 text-navy-950 font-display font-black text-base sm:text-lg shadow-xl shadow-gold-500/30 transition transform hover:scale-[1.02] cursor-pointer">
+                        Lanjut ke Babak 2 (Soal 6 – 10) &rarr;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- LAYAR 4: PENGUMUMAN PEMENANG AKHIR (SETELAH SOAL 10)           -->
+        <!-- ============================================================== -->
+        <section id="screen-finale" class="hidden my-auto py-4 space-y-6">
+            <div class="blessionaire-box rounded-3xl p-6 sm:p-8 max-w-6xl mx-auto space-y-8 border-2 border-gold-400 relative overflow-hidden">
+                
+                <!-- Header Pemenang -->
+                <div class="text-center space-y-3 relative z-10">
+                    <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-gold-300 via-gold-500 to-amber-700 p-1 shadow-2xl shadow-gold-500/50 animate-float">
+                        <div class="w-full h-full rounded-full bg-navy-900 flex items-center justify-center text-4xl">
+                            👑
+                        </div>
+                    </div>
+                    <p class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em] text-gold-400">
+                        Level 10 Tercapai &bull; Juara Berkat
+                    </p>
+                    <h2 class="font-display text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-gold-200 via-yellow-300 to-gold-500 drop-shadow">
+                        PENGUMUMAN PEMENANG BLESSIONAIRE
+                    </h2>
+                    <blockquote class="max-w-2xl mx-auto px-4 py-2.5 rounded-2xl bg-gold-500/10 border border-gold-400/30 text-gold-200 italic font-medium text-sm sm:text-base">
+                        “Berkat terbesar adalah keluarga yang hidup dalam kasih Tuhan”
+                    </blockquote>
+                </div>
+
+                <!-- Podium Juara 1, 2, 3 -->
+                <div id="podium-container" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end max-w-4xl mx-auto pt-4 relative z-10">
+                    <!-- Dirender via JS -->
+                </div>
+
+                <!-- Tabel Rekapitulasi Lengkap Seluruh Kelompok & Detail Per Soal -->
+                <div class="space-y-3 relative z-10">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-display font-bold text-lg text-gold-300 flex items-center gap-2">
+                            <span>📊</span> Rekapitulasi Lengkap &amp; Detail Per Soal
+                        </h3>
+                        <button onclick="resetFullGame()" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/40 text-gold-300 text-xs font-bold transition cursor-pointer">
+                            🔄 Main Lagi dari Awal
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-2xl border border-gold-500/40 bg-navy-950/80">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-navy-800 text-gold-300 uppercase tracking-wider border-b border-gold-500/30">
+                                    <th class="py-3 px-3 text-center">Rank</th>
+                                    <th class="py-3 px-3">Kelompok</th>
+                                    <th class="py-3 px-3 text-center">Benar</th>
+                                    <th class="py-3 px-3 text-right">Total Waktu</th>
+                                    <th class="py-3 px-3 text-center">Lifelines</th>
+                                    <th class="py-3 px-3 text-center">Detail Soal 1 – 10 (Pilihan &amp; Waktu)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="finale-table-body" class="divide-y divide-blue-900/50">
+                                <!-- Diisi via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================================================================== -->
+    <!-- MODAL BANTUAN (LIFELINE ACTIVE TIMER MODAL)                        -->
+    <!-- ================================================================== -->
+    <div id="lifeline-modal" class="hidden fixed inset-0 z-50 bg-navy-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="blessionaire-box rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 border-2 border-gold-400 shadow-2xl animate-fade-in">
+            <div class="flex items-center gap-3.5 border-b border-gold-500/30 pb-4">
+                <div id="lm-icon" class="w-14 h-14 rounded-2xl bg-gold-500/20 border-2 border-gold-400 flex items-center justify-center text-3xl shrink-0">
+                    🗣️
+                </div>
+                <div>
+                    <span id="lm-team-badge" class="px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-950 text-xs font-extrabold uppercase">
+                        Kelompok 1
+                    </span>
+                    <h3 id="lm-title" class="font-display font-black text-xl sm:text-2xl text-white mt-1">
+                        Tanya Komunitas
+                    </h3>
+                </div>
+            </div>
+
+            <p id="lm-description" class="text-sm text-blue-100 leading-relaxed">
+                Keterangan bantuan...
+            </p>
+
+            <!-- Opsi Khusus untuk "Doa Dulu" (Fasilitator bisa pilih Clue atau 50:50) -->
+            <div id="lm-doa-options" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button onclick="activateDoaClue()" class="p-3.5 rounded-xl bg-purple-900/70 hover:bg-purple-800 border border-purple-400 text-left transition cursor-pointer">
+                    <div class="font-bold text-purple-200 text-sm flex items-center gap-1.5"><span>💡</span> Tampilkan Clue</div>
+                    <div class="text-xs text-purple-300/80 mt-0.5">Buka petunjuk fasilitator di layar</div>
+                </button>
+                <button onclick="activateDoa5050()" class="p-3.5 rounded-xl bg-indigo-900/70 hover:bg-indigo-800 border border-indigo-400 text-left transition cursor-pointer">
+                    <div class="font-bold text-indigo-200 text-sm flex items-center gap-1.5"><span>✂️</span> Hilangkan 2 Opsi</div>
+                    <div class="text-xs text-indigo-300/80 mt-0.5">Eliminasi 2 pilihan jawaban salah</div>
+                </button>
+            </div>
+
+            <!-- Timer Bantuan -->
+            <div class="p-4 rounded-2xl bg-navy-950 border border-gold-500/40 text-center space-y-1">
+                <p id="lm-timer-label" class="text-xs uppercase tracking-wider text-gold-400 font-bold">
+                    Durasi Penggunaan Bantuan (Tercatat ke Waktu Kelompok)
+                </p>
+                <div id="lm-timer-display" class="font-mono text-4xl sm:text-5xl font-black text-white">
+                    30.00
+                </div>
+                <p id="lm-timer-sub" class="text-xs text-blue-300">detik</p>
+            </div>
+
+            <button onclick="finishLifelineModal()" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-base shadow-lg transition cursor-pointer">
+                ✅ Selesai Menggunakan Bantuan &amp; Lanjut
+            </button>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- MODAL ATURAN PERMAINAN (DAPAT DIBUKA KAPAN SAJA)                   -->
+    <!-- ================================================================== -->
+    <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-navy-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="blessionaire-box rounded-3xl max-w-2xl w-full p-6 space-y-4 border-2 border-gold-400">
+            <div class="flex items-center justify-between border-b border-gold-500/30 pb-3">
+                <h3 class="font-display font-bold text-xl text-gold-300">📜 Panduan &amp; Aturan Permainan</h3>
+                <button onclick="toggleRulesModal(false)" class="w-8 h-8 rounded-lg bg-navy-800 hover:bg-red-600 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+            <div class="space-y-3 text-sm text-blue-100 max-h-[65vh] overflow-y-auto pr-1">
+                <p><strong class="text-gold-300">Alur Setiap Soal:</strong></p>
+                <ol class="list-decimal list-inside space-y-1.5 text-blue-200">
+                    <li><strong>Fase 1 (Baca Soal):</strong> Soal &amp; pilihan muncul, timer belum berjalan. Fasilitator membacakan soal dengan jelas.</li>
+                    <li><strong>Fase 2 (Menjawab):</strong> Fasilitator menekan <em>"Mulai Timer / Buka Jawaban"</em>. Stopwatch berjalan presisi hingga milidetik. Kelompok yang siap langsung menjawab dan fasilitator menekan tombol <strong>A/B/C/D</strong> pada kartu kelompok tersebut.</li>
+                    <li><strong>Fase 3 (Kunci &amp; Cek):</strong> Setelah semua kelompok menjawab atau fasilitator menekan <em>"Kunci &amp; Cek Jawaban"</em>, jawaban benar ditampilkan beserta pemenang tercepat pada soal tersebut.</li>
+                </ol>
+                <p class="pt-2"><strong class="text-gold-300">3 Bantuan (Lifelines - 1x pakai per kelompok):</strong></p>
+                <ul class="list-disc list-inside space-y-1 text-blue-200">
+                    <li><strong>Tanya Komunitas:</strong> Diskusi internal kelompok maksimal 30 detik.</li>
+                    <li><strong>Doa Dulu (50:50):</strong> Fasilitator memberi petunjuk (clue) atau menghilangkan 2 opsi salah.</li>
+                    <li><strong>Minta Bantuan Teman:</strong> Bertanya kepada 1 kelompok lain.</li>
+                </ul>
+                <p class="text-xs text-amber-300 bg-amber-950/50 p-2.5 rounded-xl border border-amber-500/30">
+                    Catatan: Waktu yang dihabiskan saat menggunakan bantuan otomatis dicatat dan ditambahkan ke total waktu kelompok.
+                </p>
+            </div>
+            <div class="pt-2 text-right">
+                <button onclick="toggleRulesModal(false)" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm cursor-pointer">
+                    Tutup Panduan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- SCRIPT LOGIKA UTAMA, WEB AUDIO API, & STATE PERMAINAN              -->
+    <!-- ================================================================== -->
+    <script>
+        // =========================================================================
+        // 1. DATA 10 SOAL & TANGGA BERKAT (SESUAI MATERI PPTX)
+        // =========================================================================
+        const QUESTIONS_DATA = [
+            {
+                number: 1,
+                levelTitle: "Level 1 — Berkat Kasih",
+                shortLadder: "Berkat Kasih",
+                isCheckpoint: false,
+                question: "Mengapa keluarga disebut sebagai “Gereja Kecil” dalam ajaran Katolik?",
+                options: {
+                    A: "Karena keluarga memiliki imam tetap yang memimpin ibadah setiap hari di rumah.",
+                    B: "Keluarga tempat pertama anak-anak belajar berdoa, mengenal Tuhan, dan mempraktikkan kasih dalam kehidupan sehari-hari.",
+                    C: "Karena keluarga terdaftar resmi sebagai cabang gereja paroki di lingkungan setempat.",
+                    D: "Karena rumah keluarga Katolik harus dibangun menyerupai bentuk gereja sebagai simbol iman."
+                },
+                correct: "B",
+                clue: "Fokus pada peran orang tua dalam mendidik iman dan kasih anak sejak dini di rumah."
+            },
+            {
+                number: 2,
+                levelTitle: "Level 2 — Berkat Sukacita",
+                shortLadder: "Berkat Sukacita",
+                isCheckpoint: false,
+                question: "Siapakah yang pertama kali mengadakan Ekaristi?",
+                options: {
+                    A: "Rasul Petrus, sebagai pemimpin pertama Gereja.",
+                    B: "Musa, saat memimpin bangsa Israel keluar dari Mesir.",
+                    C: "Yesus Kristus pada Perjamuan Terakhir.",
+                    D: "Paulus, melalui suratnya kepada jemaat di Korintus."
+                },
+                correct: "C",
+                clue: "Terjadi pada malam sebelum penyaliban bersama kedua belas rasul saat makan malam bersama."
+            },
+            {
+                number: 3,
+                levelTitle: "Level 3 — Berkat Damai Sejahtera",
+                shortLadder: "Berkat Damai Sejahtera",
+                isCheckpoint: false,
+                question: "Apa perintah utama yang diajarkan Yesus tentang kasih?",
+                options: {
+                    A: "Mengasihi sesama lebih daripada mengasihi diri sendiri, tanpa syarat apa pun.",
+                    B: "“Kasihilah Tuhan Allahmu dengan segenap hatimu” dan “Kasihilah sesamamu manusia seperti dirimu sendiri.” (Matius 22:37-39)",
+                    C: "Mengampuni musuh sampai tujuh puluh kali tujuh kali sebagaimana diajarkan kepada Petrus.",
+                    D: "Mengasihi keluarga sendiri sebagai dasar utama dari seluruh hukum Taurat."
+                },
+                correct: "B",
+                clue: "Perintah ini memiliki dua arah hubungan kasih: vertikal kepada Allah dan horizontal kepada sesama (Matius 22)."
+            },
+            {
+                number: 4,
+                levelTitle: "Level 4 — Berkat Kesabaran",
+                shortLadder: "Berkat Kesabaran",
+                isCheckpoint: false,
+                question: "Mengapa doa bersama penting bagi kehidupan keluarga Katolik?",
+                options: {
+                    A: "Karena doa bersama mempersatukan keluarga, memperkuat iman, dan mengajak seluruh anggota keluarga semakin dekat dengan Tuhan.",
+                    B: "Karena doa bersama adalah syarat wajib agar pernikahan Katolik dianggap sah secara hukum Gereja.",
+                    C: "Karena tanpa doa bersama, anak-anak tidak dapat menerima sakramen Baptis di paroki.",
+                    D: "Karena doa bersama menggantikan kewajiban untuk menghadiri Misa pada hari Minggu."
+                },
+                correct: "A",
+                clue: "Doa bersama bukan syarat administratif atau pengganti Misa, melainkan sarana membangun persatuan dan kedekatan rohani."
+            },
+            {
+                number: 5,
+                levelTitle: "Level 5 — Berkat Kemurahan (Checkpoint)",
+                shortLadder: "Berkat Kemurahan",
+                isCheckpoint: true,
+                question: "Sakramen apakah yang kita terima saat menyambut Komuni Kudus?",
+                options: {
+                    A: "Sakramen Krisma, sebagai tanda penguatan iman oleh Roh Kudus.",
+                    B: "Sakramen Tobat, karena kita perlu mengakui dosa sebelum menyambut komuni.",
+                    C: "Sakramen Ekaristi.",
+                    D: "Sakramen Pengurapan Orang Sakit, sebagai tanda penyembuhan rohani."
+                },
+                correct: "C",
+                clue: "Sakramen ini adalah puncak seluruh kehidupan Kristiani di mana kita menyambut Tubuh dan Darah Kristus."
+            },
+            {
+                number: 6,
+                levelTitle: "Level 6 — Berkat Kebaikan",
+                shortLadder: "Berkat Kebaikan",
+                isCheckpoint: false,
+                question: "Mengapa umat Katolik menghadiri Misa setiap hari Minggu?",
+                options: {
+                    A: "Karena hari Minggu adalah hari libur nasional yang ditetapkan pemerintah.",
+                    B: "Karena Gereja mewajibkan setiap umat membayar persembahan mingguan secara tatap muka.",
+                    C: "Karena hari Minggu adalah hari pertama Allah menciptakan langit dan bumi menurut Kitab Kejadian.",
+                    D: "Karena hari Minggu adalah Hari Tuhan untuk mengenang kebangkitan Yesus, serta untuk beribadah dan menerima Ekaristi."
+                },
+                correct: "D",
+                clue: "Hari Minggu berkaitan erat dengan peristiwa Paskah dan perayaan Ekaristi bersama umat."
+            },
+            {
+                number: 7,
+                levelTitle: "Level 7 — Berkat Kesetiaan",
+                shortLadder: "Berkat Kesetiaan",
+                isCheckpoint: false,
+                question: "Apa yang terjadi pada roti dan anggur saat Doa Syukur Agung dalam Misa?",
+                options: {
+                    A: "Roti dan anggur diubah menjadi Tubuh dan Darah Kristus melalui kuasa Roh Kudus dan doa imam.",
+                    B: "Roti dan anggur hanya menjadi simbol pengingat akan pengorbanan Yesus, tanpa perubahan nyata.",
+                    C: "Roti dan anggur diberkati agar menjadi obat rohani bagi umat yang sedang sakit.",
+                    D: "Roti dan anggur digantikan dengan hosti dan air suci sebagai pengganti resmi."
+                },
+                correct: "A",
+                clue: "Dalam ajaran Katolik (transubstansiasi), terjadi perubahan hakiki menjadi kehadiran nyata Kristus."
+            },
+            {
+                number: 8,
+                levelTitle: "Level 8 — Berkat Kelemah-lembutan",
+                shortLadder: "Berkat Kelemah-lembutan",
+                isCheckpoint: false,
+                question: "Mengapa Ekaristi disebut sebagai sumber kehidupan Kristiani?",
+                options: {
+                    A: "Karena Ekaristi adalah sakramen yang hanya dirayakan satu kali dalam seumur hidup setiap umat.",
+                    B: "Karena Ekaristi menggantikan seluruh sakramen lain dalam kehidupan iman seorang Katolik.",
+                    C: "Karena Ekaristi adalah perayaan yang hanya boleh dipimpin oleh Uskup di katedral.",
+                    D: "Karena dalam Ekaristi kita menerima Yesus sendiri, yang memberi kekuatan dan rahmat untuk menjalani hidup sebagai murid-Nya."
+                },
+                correct: "D",
+                clue: "Ekaristi dapat diterima berulang kali sebagai santapan rohani yang memberi kekuatan dari Kristus sendiri."
+            },
+            {
+                number: 9,
+                levelTitle: "Level 9 — Berkat Penguasaan Diri",
+                shortLadder: "Berkat Penguasaan Diri",
+                isCheckpoint: false,
+                question: "Apa warna liturgi yang melambangkan kasih dan Roh Kudus?",
+                options: {
+                    A: "Merah",
+                    B: "Hijau",
+                    C: "Putih",
+                    D: "Ungu"
+                },
+                correct: "A",
+                clue: "Warna ini dipakai pada Hari Raya Pentakosta, Jumat Agung, dan peringatan para Martir."
+            },
+            {
+                number: 10,
+                levelTitle: "Level 10 — BLESSIONAIRE (Juara Berkat)",
+                shortLadder: "BLESSIONAIRE",
+                isCheckpoint: true,
+                question: "Siapakah teladan keluarga kudus dalam Gereja Katolik?",
+                options: {
+                    A: "Abraham, Sara, dan Ishak, sebagai leluhur iman dalam Perjanjian Lama.",
+                    B: "Santo Petrus dan keluarganya, sebagai pemimpin pertama Gereja.",
+                    C: "Yesus Kristus, Santa Maria, dan Santo Yosef (Keluarga Kudus Nazaret).",
+                    D: "Santo Yohanes Pembaptis dan keluarganya, sebagai pendahulu Kristus."
+                },
+                correct: "C",
+                clue: "Mereka tinggal di kota Nazaret dan pestanya dirayakan dalam masa Natal."
+            }
+        ];
+
+        // =========================================================================
+        // 2. SYNTHESIZED SOUND ENGINE (WEB AUDIO API - TANPA URL EKSTERNAL)
+        // =========================================================================
+        let audioCtx = null;
+        let soundEnabled = true;
+        let suspenseInterval = null;
+
+        function initAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleAudio() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+            if (soundEnabled) {
+                initAudioContext();
+                icon.textContent = '🔊';
+                label.textContent = 'Suara Aktif';
+                playSound('ding');
+            } else {
+                stopSuspenseLoop();
+                icon.textContent = '🔇';
+                label.textContent = 'Suara Mati';
+            }
+        }
+
+        function playTone(freq, type, duration, startTime = 0, vol = 0.2) {
+            if (!soundEnabled) return;
+            initAudioContext();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime + startTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + duration + 0.05);
+        }
+
+        function playSound(effect) {
+            if (!soundEnabled) return;
+            initAudioContext();
+            if (!audioCtx) return;
+
+            switch (effect) {
+                case 'ding': // Saat kelompok mengunci jawaban
+                    playTone(880, 'sine', 0.25, 0, 0.22);
+                    playTone(1318.5, 'sine', 0.35, 0.07, 0.18);
+                    break;
+
+                case 'start': // Saat timer mulai berjalan
+                    playTone(440, 'triangle', 0.18, 0, 0.25);
+                    playTone(554.37, 'triangle', 0.18, 0.1, 0.25);
+                    playTone(659.25, 'triangle', 0.35, 0.2, 0.3);
+                    break;
+
+                case 'correct': // Chime kemenangan saat jawaban benar dibuka
+                    playTone(523.25, 'triangle', 0.25, 0, 0.28);     // C5
+                    playTone(659.25, 'triangle', 0.25, 0.12, 0.28);  // E5
+                    playTone(783.99, 'triangle', 0.25, 0.24, 0.28);  // G5
+                    playTone(1046.50, 'sine', 0.75, 0.36, 0.35);     // C6
+                    break;
+
+                case 'lifeline': // Saat bantuan dipakai
+                    playTone(587.33, 'sine', 0.2, 0, 0.2);
+                    playTone(880, 'sine', 0.4, 0.15, 0.22);
+                    break;
+
+                case 'fanfare': // Saat Checkpoint atau Finale
+                    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+                    const times = [0, 0.15, 0.3, 0.45, 0.7, 0.88];
+                    const durs  = [0.2, 0.2, 0.2, 0.3, 0.2, 0.9];
+                    notes.forEach((n, idx) => {
+                        playTone(n, 'triangle', durs[idx], times[idx], 0.3);
+                    });
+                    break;
+            }
+        }
+
+        function startSuspenseLoop() {
+            stopSuspenseLoop();
+            if (!soundEnabled) return;
+            let beat = 0;
+            suspenseInterval = setInterval(() => {
+                if (!soundEnabled) return;
+                // Denyut bass lembut ala kuis TV
+                const freq = (beat % 2 === 0) ? 110 : 130.81;
+                playTone(freq, 'sine', 0.22, 0, 0.08);
+                beat++;
+            }, 650);
+        }
+
+        function stopSuspenseLoop() {
+            if (suspenseInterval) {
+                clearInterval(suspenseInterval);
+                suspenseInterval = null;
+            }
+        }
+
+        // =========================================================================
+        // 3. STATE APLIKASI & STRUKTUR DATA KELOMPOK
+        // =========================================================================
+        let gameState = {
+            teams: [], // { id, name, lifelines: { audience: false, doa: false, friend: false }, history: {} }
+            currentQIndex: 0, // 0..9
+            phase: 'READ', // 'READ' | 'ANSWERING' | 'REVEALED'
+            timerStartTimestamp: 0,
+            elapsedBeforePause: 0,
+            timerRunning: false,
+            rafId: null,
+            eliminatedOptions: [], // ['A', 'D'] jika 50:50 dipakai
+            clueRevealed: false,
+            activeLifeline: null // { teamId, type, startTime, durationLimit, intervalId }
+        };
+
+        // Inisialisasi default 3 kelompok di Lobby
+        let lobbyTeamNames = ["Kelompok 1", "Kelompok 2", "Kelompok 3"];
+
+        function renderLobbyTeams() {
+            const container = document.getElementById('lobby-teams-list');
+            container.innerHTML = '';
+
+            lobbyTeamNames.forEach((name, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2.5 bg-navy-900/90 border border-gold-500/30 p-2.5 rounded-xl';
+                row.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg bg-gold-500/20 border border-gold-400/50 text-gold-300 font-bold text-sm flex items-center justify-center shrink-0">
+                        ${idx + 1}
+                    </span>
+                    <input 
+                        type="text" 
+                        value="${escapeHtml(name)}" 
+                        onchange="updateLobbyTeamName(${idx}, this.value)"
+                        oninput="updateLobbyTeamName(${idx}, this.value)"
+                        placeholder="Masukkan nama kelompok..."
+                        class="flex-1 bg-navy-950 border border-blue-400/30 focus:border-gold-400 rounded-lg px-3.5 py-2 text-white font-semibold text-sm outline-none transition"
+                    />
+                    <button 
+                        onclick="removeTeamInput(${idx})" 
+                        title="Hapus Kelompok"
+                        ${lobbyTeamNames.length <= 2 ? 'disabled' : ''}
+                        class="px-3 py-2 rounded-lg bg-red-950/70 hover:bg-red-800 disabled:opacity-30 disabled:pointer-events-none border border-red-500/40 text-red-200 text-xs font-bold transition cursor-pointer">
+                        Hapus
+                    </button>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function addTeamInput() {
+            lobbyTeamNames.push(`Kelompok ${lobbyTeamNames.length + 1}`);
+            renderLobbyTeams();
+        }
+
+        function removeTeamInput(index) {
+            if (lobbyTeamNames.length <= 2) return;
+            lobbyTeamNames.splice(index, 1);
+            renderLobbyTeams();
+        }
+
+        function updateLobbyTeamName(index, val) {
+            lobbyTeamNames[index] = val;
+        }
+
+        // =========================================================================
+        // 4. MEMULAI PERMAINAN & NAVIGASI LAYAR
+        // =========================================================================
+        function showScreen(screenId) {
+            ['screen-lobby', 'screen-game', 'screen-checkpoint', 'screen-finale'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function startGame() {
+            initAudioContext();
+            const errBox = document.getElementById('lobby-error-msg');
+            const cleanNames = lobbyTeamNames.map((n, i) => n.trim() || `Kelompok ${i + 1}`);
+
+            if (cleanNames.length < 2) {
+                errBox.textContent = "Minimal harus ada 2 kelompok untuk memulai pertandingan!";
+                errBox.classList.remove('hidden');
+                return;
+            }
+            errBox.classList.add('hidden');
+
+            // Buat struktur data kelompok
+            gameState.teams = cleanNames.map((name, idx) => ({
+                id: `team_${idx + 1}`,
+                name: name,
+                lifelines: {
+                    audience: false, // Tanya Komunitas (30s)
+                    doa: false,      // Doa Dulu (50:50 / Clue)
+                    friend: false    // Minta Bantuan Teman
+                },
+                // history[questionNumber] = { choice: 'A'|'B'|'C'|'D'|null, answerTime: number, lifelineTime: number, isCorrect: boolean }
+                history: {}
+            }));
+
+            gameState.currentQIndex = 0;
+            playSound('start');
+            showScreen('screen-game');
+            loadQuestion(0);
+        }
+
+        // =========================================================================
+        // 5. LOGIKA PERTANYAAN, STOPWATCH, & FASE FASILITATOR
+        // =========================================================================
+        function loadQuestion(qIndex) {
+            stopStopwatch();
+            stopSuspenseLoop();
+
+            gameState.currentQIndex = qIndex;
+            gameState.phase = 'READ';
+            gameState.elapsedBeforePause = 0;
+            gameState.timerRunning = false;
+            gameState.eliminatedOptions = [];
+            gameState.clueRevealed = false;
+
+            const qData = QUESTIONS_DATA[qIndex];
+
+            // Pastikan setiap kelompok punya entri history untuk soal ini
+            gameState.teams.forEach(team => {
+                if (!team.history[qData.number]) {
+                    team.history[qData.number] = {
+                        choice: null,
+                        answerTime: 0,
+                        lifelineTime: 0,
+                        isCorrect: false
+                    };
+                }
+            });
+
+            // Update Header & Badge
+            document.getElementById('header-stage-badge').textContent = `Soal ${qData.number} / 10`;
+            document.getElementById('q-number-badge').textContent = qData.number;
+            document.getElementById('q-level-title').textContent = qData.levelTitle;
+            
+            const cpTag = document.getElementById('q-checkpoint-tag');
+            if (qData.isCheckpoint) {
+                cpTag.classList.remove('hidden');
+            } else {
+                cpTag.classList.add('hidden');
+            }
+
+            // Reset Stopwatch Display
+            document.getElementById('stopwatch-display').textContent = '00.00';
+            document.getElementById('stopwatch-dot').className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
+
+            // Update Pertanyaan & Opsi
+            document.getElementById('question-text').textContent = qData.question;
+            document.getElementById('clue-banner').classList.add('hidden');
+            document.getElementById('clue-text').textContent = qData.clue;
+
+            ['A', 'B', 'C', 'D'].forEach(opt => {
+                const card = document.getElementById(`opt-card-${opt}`);
+                card.className = 'option-card rounded-2xl p-4 flex items-center gap-3.5';
+                document.getElementById(`opt-text-${opt}`).textContent = qData.options[opt];
+            });
+
+            // Sembunyikan Banner Hasil Soal
+            document.getElementById('question-result-banner').classList.add('hidden');
+
+            // Update Tombol Fase
+            updatePhaseUI();
+            renderLadder();
+            renderTeamsControlPanel();
+        }
+
+        function updatePhaseUI() {
+            const btn = document.getElementById('btn-phase-action');
+            const btnText = document.getElementById('btn-phase-text');
+            const inst = document.getElementById('phase-instruction');
+
+            if (gameState.phase === 'READ') {
+                inst.innerHTML = `<span class="text-gold-300 font-bold">Fase 1 (Baca Soal):</span> Fasilitator membacakan soal. Timer belum berjalan.`;
+                btn.className = "px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-600/30 transition transform active:scale-95 flex items-center gap-2 cursor-pointer";
+                btn.innerHTML = `<span>▶️</span><span>Mulai Timer / Buka Jawaban</span>`;
+                btn.disabled = false;
+            } else if (gameState.phase === 'ANSWERING') {
+                inst.innerHTML = `<span class="text-emerald-300 font-bold">Fase 2 (Menjawab):</span> Stopwatch berjalan! Klik pilihan A/B/C/D pada panel kelompok.`;
+                btn.className = "px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-amber-600/30 transition transform active:scale-95 flex items-center gap-2 cursor-pointer";
+                btn.innerHTML = `<span>🔒</span><span>Kunci &amp; Cek Jawaban</span>`;
+                btn.disabled = false;
+            } else if (gameState.phase === 'REVEALED') {
+                inst.innerHTML = `<span class="text-blue-200 font-bold">Fase 3 (Selesai):</span> Jawaban benar telah dibuka. Siap lanjut ke tahap berikutnya.`;
+                btn.className = "px-5 py-3 rounded-xl bg-navy-800 border border-gold-500/40 text-gold-300 font-bold text-sm sm:text-base opacity-60 cursor-not-allowed flex items-center gap-2";
+                btn.innerHTML = `<span>✅</span><span>Jawaban Terkunci</span>`;
+                btn.disabled = true;
+            }
+        }
+
+        function handlePhaseAction() {
+            if (gameState.phase === 'READ') {
+                // Mulai Fase 2 (Menjawab)
+                gameState.phase = 'ANSWERING';
+                playSound('start');
+                startStopwatch();
+                startSuspenseLoop();
+                updatePhaseUI();
+                renderTeamsControlPanel();
+            } else if (gameState.phase === 'ANSWERING') {
+                // Kunci & Cek Jawaban (Fase 3)
+                revealAnswer();
+            }
+        }
+
+        // =========================================================================
+        // 6. STOPWATCH PRESISI (DETIK & MILIDETIK)
+        // =========================================================================
+        function startStopwatch() {
+            if (gameState.timerRunning) return;
+            gameState.timerRunning = true;
+            gameState.timerStartTimestamp = performance.now();
+            document.getElementById('stopwatch-dot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+
+            function tick(now) {
+                if (!gameState.timerRunning) return;
+                const currentSeconds = getCurrentStopwatchSeconds(now);
+                document.getElementById('stopwatch-display').textContent = formatSeconds(currentSeconds);
+                gameState.rafId = requestAnimationFrame(tick);
+            }
+            gameState.rafId = requestAnimationFrame(tick);
+        }
+
+        function pauseStopwatch() {
+            if (!gameState.timerRunning) return;
+            gameState.elapsedBeforePause += (performance.now() - gameState.timerStartTimestamp) / 1000;
+            gameState.timerRunning = false;
+            if (gameState.rafId) cancelAnimationFrame(gameState.rafId);
+            document.getElementById('stopwatch-dot').className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        }
+
+        function stopStopwatch() {
+            pauseStopwatch();
+            document.getElementById('stopwatch-dot').className = 'w-2.5 h-2.5 rounded-full bg-red-500';
+        }
+
+        function getCurrentStopwatchSeconds(now = performance.now()) {
+            if (!gameState.timerRunning) {
+                return gameState.elapsedBeforePause;
+            }
+            return gameState.elapsedBeforePause + (now - gameState.timerStartTimestamp) / 1000;
+        }
+
+        function formatSeconds(sec) {
+            return sec.toFixed(2).padStart(5, '0');
+        }
+
+        // =========================================================================
+        // 7. PENCATATAN JAWABAN KELOMPOK & PEMBUKAAN JAWABAN BENAR
+        // =========================================================================
+        function selectTeamAnswer(teamId, optionKey) {
+            if (gameState.phase !== 'ANSWERING') return;
+            if (gameState.eliminatedOptions.includes(optionKey)) return;
+
+            const team = gameState.teams.find(t => t.id === teamId);
+            if (!team) return;
+
+            const qNum = QUESTIONS_DATA[gameState.currentQIndex].number;
+            const entry = team.history[qNum];
+
+            // Catat timestamp detik saat tombol ditekan (jika belum pernah menjawab, atau timpa jika fasilitator koreksi)
+            const currentSec = getCurrentStopwatchSeconds();
+            if (entry.choice === null) {
+                entry.answerTime = parseFloat(currentSec.toFixed(2));
+            }
+            entry.choice = optionKey;
+
+            playSound('ding');
+            renderTeamsControlPanel();
+
+            // Cek apakah semua kelompok sudah mengunci jawaban
+            const allAnswered = gameState.teams.every(t => t.history[qNum].choice !== null);
+            if (allAnswered) {
+                // Beri jeda 450ms agar fasilitator melihat semua pilihan terkunci sebelum otomatis cek
+                setTimeout(() => {
+                    if (gameState.phase === 'ANSWERING') {
+                        revealAnswer();
+                    }
+                }, 450);
+            }
+        }
+
+        function clearTeamAnswer(teamId) {
+            if (gameState.phase !== 'ANSWERING') return;
+            const team = gameState.teams.find(t => t.id === teamId);
+            if (!team) return;
+            const qNum = QUESTIONS_DATA[gameState.currentQIndex].number;
+            team.history[qNum].choice = null;
+            team.history[qNum].answerTime = 0;
+            renderTeamsControlPanel();
+        }
+
+        function revealAnswer() {
+            stopStopwatch();
+            stopSuspenseLoop();
+            gameState.phase = 'REVEALED';
+            updatePhaseUI();
+
+            const qData = QUESTIONS_DATA[gameState.currentQIndex];
+            const qNum = qData.number;
+            const correctOpt = qData.correct;
+
+            // Highlight jawaban benar di layar
+            ['A', 'B', 'C', 'D'].forEach(opt => {
+                const card = document.getElementById(`opt-card-${opt}`);
+                if (opt === correctOpt) {
+                    card.classList.add('option-correct');
+                } else {
+                    card.classList.add('opacity-50');
+                }
+            });
+
+            playSound('correct');
+
+            // Evaluasi setiap kelompok pada soal ini
+            const currentFinalTime = parseFloat(getCurrentStopwatchSeconds().toFixed(2));
+            let correctTeams = [];
+
+            gameState.teams.forEach(team => {
+                const entry = team.history[qNum];
+                if (entry.choice === null) {
+                    // Jika tidak menjawab sampai waktu dikunci, catat waktu akhir soal
+                    entry.answerTime = currentFinalTime;
+                    entry.isCorrect = false;
+                } else {
+                    entry.isCorrect = (entry.choice === correctOpt);
+                }
+
+                if (entry.isCorrect) {
+                    const totalQTime = entry.answerTime + entry.lifelineTime;
+                    correctTeams.push({
+                        name: team.name,
+                        totalQTime: totalQTime,
+                        answerTime: entry.answerTime,
+                        lifelineTime: entry.lifelineTime
+                    });
+                }
+            });
+
+            // Urutkan kelompok yang benar berdasarkan waktu tercepat pada soal ini
+            correctTeams.sort((a, b) => a.totalQTime - b.totalQTime);
+
+            // Tampilkan Banner Hasil Soal
+            const resultBanner = document.getElementById('question-result-banner');
+            const winnerText = document.getElementById('fastest-winner-text');
+            const subText = document.getElementById('question-summary-subtext');
+            const nextBtn = document.getElementById('btn-next-question');
+
+            if (correctTeams.length > 0) {
+                const fastest = correctTeams[0];
+                const extraInfo = fastest.lifelineTime > 0 
+                    ? ` (Jawab: ${fastest.answerTime.toFixed(2)} dtk + Bantuan: ${fastest.lifelineTime.toFixed(2)} dtk)` 
+                    : ``;
+                winnerText.innerHTML = `🏆 Benar &amp; Tercepat: <span class="text-gold-300">${escapeHtml(fastest.name)}</span> (${fastest.totalQTime.toFixed(2)} detik)`;
+                subText.textContent = `Total ${correctTeams.length} dari ${gameState.teams.length} kelompok menjawab benar (${correctOpt}).${extraInfo}`;
+            } else {
+                winnerText.innerHTML = `Jawaban Benar adalah <span class="text-emerald-300">Opsi ${correctOpt}</span> — Belum ada kelompok yang menjawab tepat.`;
+                subText.textContent = `Tetap semangat untuk pertanyaan berikutnya!`;
+            }
+
+            if (qNum === 5) {
+                nextBtn.textContent = "Lihat Rekapitulasi Checkpoint 1 →";
+            } else if (qNum === 10) {
+                nextBtn.textContent = "🏆 Lihat Pengumuman Pemenang Akhir →";
+            } else {
+                nextBtn.textContent = `Lanjut ke Soal ${qNum + 1} →`;
+            }
+
+            resultBanner.classList.remove('hidden');
+            renderTeamsControlPanel();
+        }
+
+        function goToNextStep() {
+            const qNum = QUESTIONS_DATA[gameState.currentQIndex].number;
+            if (qNum === 5) {
+                openCheckpointScreen();
+            } else if (qNum === 10) {
+                openFinaleScreen();
+            } else {
+                loadQuestion(gameState.currentQIndex + 1);
+            }
+        }
+
+        // =========================================================================
+        // 8. MEKANISME 3 BANTUAN (LIFELINES) PER KELOMPOK
+        // =========================================================================
+        function triggerLifeline(teamId, type) {
+            if (gameState.phase !== 'ANSWERING') {
+                showToast("Mulai timer soal terlebih dahulu sebelum menggunakan bantuan!");
+                return;
+            }
+
+            const team = gameState.teams.find(t => t.id === teamId);
+            if (!team || team.lifelines[type]) return;
+
+            const qNum = QUESTIONS_DATA[gameState.currentQIndex].number;
+            if (team.history[qNum].choice !== null) {
+                showToast(`${team.name} sudah mengunci jawaban pada soal ini.`);
+                return;
+            }
+
+            // Pause stopwatch utama sementara modal bantuan aktif (karena waktu bantuan dihitung terpisah & ditambahkan ke kelompok)
+            pauseStopwatch();
+            playSound('lifeline');
+
+            // Tandai bantuan sudah dipakai (1x pakai)
+            team.lifelines[type] = true;
+
+            const modal = document.getElementById('lifeline-modal');
+            const lmIcon = document.getElementById('lm-icon');
+            const lmTeam = document.getElementById('lm-team-badge');
+            const lmTitle = document.getElementById('lm-title');
+            const lmDesc = document.getElementById('lm-description');
+            const lmDoaOpts = document.getElementById('lm-doa-options');
+            const lmTimerLabel = document.getElementById('lm-timer-label');
+            const lmTimerDisplay = document.getElementById('lm-timer-display');
+
+            lmTeam.textContent = team.name;
+            lmDoaOpts.classList.add('hidden');
+
+            let durationLimit = null; // null = count-up stopwatch, 30 = countdown 30s
+
+            if (type === 'audience') {
+                lmIcon.textContent = '🗣️';
+                lmTitle.textContent = 'Tanya Komunitas (Ask The Audience)';
+                lmDesc.innerHTML = `Kelompok <strong>${escapeHtml(team.name)}</strong> berdiskusi internal dengan seluruh anggotanya selama maksimal <strong>30 detik</strong>.`;
+                lmTimerLabel.textContent = 'Sisa Waktu Diskusi Komunitas (30 Detik)';
+                durationLimit = 30;
+                lmTimerDisplay.textContent = '30.00';
+            } else if (type === 'doa') {
+                lmIcon.textContent = '🙏';
+                lmTitle.textContent = 'Doa Dulu (50:50 / Petunjuk)';
+                lmDesc.innerHTML = `Fasilitator dapat memilih untuk menampilkan <strong>Clue / Petunjuk</strong> atau menghilangkan <strong>2 Opsi Salah (50:50)</strong> bagi <strong>${escapeHtml(team.name)}</strong>.`;
+                lmTimerLabel.textContent = 'Durasi Penggunaan Bantuan Doa Dulu';
+                lmDoaOpts.classList.remove('hidden');
+                lmTimerDisplay.textContent = '00.00';
+            } else if (type === 'friend') {
+                lmIcon.textContent = '🤝';
+                lmTitle.textContent = 'Minta Bantuan Teman (Call A Friend)';
+                lmDesc.innerHTML = `Kelompok <strong>${escapeHtml(team.name)}</strong> dipersilakan meminta bantuan atau masukan dari <strong>1 kelompok lain</strong>.`;
+                lmTimerLabel.textContent = 'Durasi Penggunaan Bantuan Teman';
+                lmTimerDisplay.textContent = '00.00';
+            }
+
+            modal.classList.remove('hidden');
+
+            const startTime = performance.now();
+            const intervalId = setInterval(() => {
+                const elapsed = (performance.now() - startTime) / 1000;
+                if (durationLimit !== null) {
+                    const remaining = Math.max(0, durationLimit - elapsed);
+                    lmTimerDisplay.textContent = formatSeconds(remaining);
+                    if (remaining <= 0) {
+                        finishLifelineModal();
+                    }
+                } else {
+                    lmTimerDisplay.textContent = formatSeconds(elapsed);
+                }
+            }, 50);
+
+            gameState.activeLifeline = {
+                teamId,
+                type,
+                startTime,
+                durationLimit,
+                intervalId
+            };
+
+            renderTeamsControlPanel();
+        }
+
+        function activateDoaClue() {
+            gameState.clueRevealed = true;
+            document.getElementById('clue-banner').classList.remove('hidden');
+            playSound('ding');
+        }
+
+        function activateDoa5050() {
+            const qData = QUESTIONS_DATA[gameState.currentQIndex];
+            const wrongOptions = ['A', 'B', 'C', 'D'].filter(o => o !== qData.correct && !gameState.eliminatedOptions.includes(o));
+            
+            // Acak dan ambil 2 opsi salah untuk dihilangkan
+            wrongOptions.sort(() => Math.random() - 0.5);
+            const toRemove = wrongOptions.slice(0, 2);
+            gameState.eliminatedOptions.push(...toRemove);
+
+            toRemove.forEach(opt => {
+                document.getElementById(`opt-card-${opt}`).classList.add('option-eliminated');
+            });
+
+            playSound('ding');
+            renderTeamsControlPanel();
+        }
+
+        function finishLifelineModal() {
+            if (!gameState.activeLifeline) return;
+
+            const { teamId, startTime, durationLimit, intervalId } = gameState.activeLifeline;
+            clearInterval(intervalId);
+
+            let usedSeconds = (performance.now() - startTime) / 1000;
+            if (durationLimit !== null && usedSeconds > durationLimit) {
+                usedSeconds = durationLimit;
+            }
+
+            const team = gameState.teams.find(t => t.id === teamId);
+            const qNum = QUESTIONS_DATA[gameState.currentQIndex].number;
+            if (team && team.history[qNum]) {
+                team.history[qNum].lifelineTime = parseFloat((team.history[qNum].lifelineTime + usedSeconds).toFixed(2));
+            }
+
+            gameState.activeLifeline = null;
+            document.getElementById('lifeline-modal').classList.add('hidden');
+
+            // Lanjutkan stopwatch utama soal
+            startStopwatch();
+            renderTeamsControlPanel();
+        }
+
+        // =========================================================================
+        // 9. RENDER UI DINAMIS (TANGGA BERKAT & PANEL KELOMPOK)
+        // =========================================================================
+        function renderLadder() {
+            const container = document.getElementById('blessing-ladder-list');
+            container.innerHTML = '';
+
+            // Render dari Level 10 (atas) ke Level 1 (bawah)
+            for (let i = QUESTIONS_DATA.length - 1; i >= 0; i--) {
+                const q = QUESTIONS_DATA[i];
+                const isCurrent = (i === gameState.currentQIndex);
+                const isPassed = (i < gameState.currentQIndex);
+
+                let rowClass = "flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm transition border ";
+                if (isCurrent) {
+                    rowClass += "bg-gradient-to-r from-gold-500 via-yellow-400 to-gold-500 text-navy-950 font-black border-white shadow-lg shadow-gold-500/30 scale-[1.02]";
+                } else if (isPassed) {
+                    rowClass += "bg-emerald-950/60 text-emerald-300 border-emerald-500/30 font-semibold";
+                } else if (q.isCheckpoint) {
+                    rowClass += "bg-navy-900/90 text-gold-300 border-gold-500/50 font-bold";
+                } else {
+                    rowClass += "bg-navy-950/60 text-blue-200/80 border-transparent font-medium";
+                }
+
+                const badge = q.isCheckpoint 
+                    ? `<span class="text-[10px] px-1.5 py-0.5 rounded ${isCurrent ? 'bg-navy-950 text-gold-300' : 'bg-gold-500/20 text-gold-300'} uppercase font-extrabold">★</span>` 
+                    : (isPassed ? `<span>✓</span>` : ``);
+
+                container.innerHTML += `
+                    <div class="${rowClass}">
+                        <div class="flex items-center gap-2.5 truncate">
+                            <span class="w-5 text-right font-mono font-bold ${isCurrent ? 'text-navy-950' : 'text-gold-400'}">${q.number}</span>
+                            <span class="truncate">${q.shortLadder}</span>
+                        </div>
+                        ${badge}
+                    </div>
+                `;
+            }
+        }
+
+        function renderTeamsControlPanel() {
+            const grid = document.getElementById('teams-control-grid');
+            grid.innerHTML = '';
+
+            const qData = QUESTIONS_DATA[gameState.currentQIndex];
+            const qNum = qData.number;
+            let answeredCount = 0;
+
+            gameState.teams.forEach(team => {
+                const entry = team.history[qNum];
+                if (entry.choice !== null) answeredCount++;
+
+                const totalLifeline = entry.lifelineTime;
+                const isAnsweringPhase = (gameState.phase === 'ANSWERING');
+                const isRevealedPhase = (gameState.phase === 'REVEALED');
+
+                // Status badge di pojok kanan atas kartu kelompok
+                let statusBadge = '';
+                if (isRevealedPhase) {
+                    if (entry.isCorrect) {
+                        const totalT = (entry.answerTime + entry.lifelineTime).toFixed(2);
+                        statusBadge = `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-[11px] font-bold">✓ Benar (${totalT}s)</span>`;
+                    } else {
+                        statusBadge = `<span class="px-2 py-0.5 rounded-md bg-red-500/20 border border-red-400 text-red-300 text-[11px] font-bold">✕ Salah</span>`;
+                    }
+                } else if (entry.choice !== null) {
+                    statusBadge = `<span class="px-2 py-0.5 rounded-md bg-gold-500/20 border border-gold-400 text-gold-300 text-[11px] font-mono font-bold">🔒 ${entry.choice} (${entry.answerTime.toFixed(2)}s)</span>`;
+                } else {
+                    statusBadge = `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px]">Menunggu...</span>`;
+                }
+
+                // Tombol Pilihan A, B, C, D untuk kelompok
+                const optionButtonsHtml = ['A', 'B', 'C', 'D'].map(opt => {
+                    const isSelected = (entry.choice === opt);
+                    const isEliminated = gameState.eliminatedOptions.includes(opt);
+                    let btnStyle = "py-2 rounded-lg font-display font-black text-sm border transition cursor-pointer ";
+
+                    if (isRevealedPhase) {
+                        if (opt === qData.correct) {
+                            btnStyle += "bg-emerald-500 text-navy-950 border-emerald-300 shadow";
+                        } else if (isSelected) {
+                            btnStyle += "bg-red-600 text-white border-red-400";
+                        } else {
+                            btnStyle += "bg-navy-950/60 text-slate-500 border-slate-800";
+                        }
+                    } else if (isSelected) {
+                        btnStyle += "bg-gold-500 text-navy-950 border-yellow-200 shadow-md shadow-gold-500/30 scale-105";
+                    } else if (!isAnsweringPhase || isEliminated) {
+                        btnStyle += "bg-navy-950/50 text-slate-500 border-slate-800 cursor-not-allowed opacity-40";
+                    } else {
+                        btnStyle += "bg-navy-800 hover:bg-gold-500/30 text-white border-blue-400/30 hover:border-gold-400";
+                    }
+
+                    return `
+                        <button 
+                            onclick="selectTeamAnswer('${team.id}', '${opt}')"
+                            ${(!isAnsweringPhase || isEliminated) ? 'disabled' : ''}
+                            class="${btnStyle}">
+                            ${opt}
+                        </button>
+                    `;
+                }).join('');
+
+                // Tombol 3 Bantuan (Lifelines)
+                const lifelinesConfig = [
+                    { key: 'audience', icon: '🗣️', label: 'Komunitas' },
+                    { key: 'doa', icon: '🙏', label: 'Doa 50:50' },
+                    { key: 'friend', icon: '🤝', label: 'Teman' }
+                ];
+
+                const lifelinesHtml = lifelinesConfig.map(lf => {
+                    const used = team.lifelines[lf.key];
+                    const disabled = used || !isAnsweringPhase || entry.choice !== null;
+                    return `
+                        <button 
+                            onclick="triggerLifeline('${team.id}', '${lf.key}')"
+                            ${disabled ? 'disabled' : ''}
+                            title="${used ? 'Sudah terpakai' : 'Gunakan bantuan ' + lf.label}"
+                            class="flex-1 py-1.5 px-1.5 rounded-lg text-[11px] font-bold border flex items-center justify-center gap-1 transition ${
+                                used 
+                                ? 'bg-slate-900/80 border-slate-800 text-slate-500 line-through cursor-not-allowed' 
+                                : (disabled 
+                                    ? 'bg-navy-950/60 border-blue-900/40 text-blue-300/40 cursor-not-allowed' 
+                                    : 'bg-blue-950/80 hover:bg-blue-800 border-blue-400/40 text-blue-200 cursor-pointer')
+                            }">
+                            <span>${lf.icon}</span>
+                            <span class="truncate">${lf.label}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                const card = document.createElement('div');
+                card.className = `p-3.5 rounded-2xl border transition space-y-3 ${
+                    entry.choice !== null 
+                    ? 'bg-navy-900 border-gold-500/60' 
+                    : 'bg-navy-950/80 border-blue-500/25'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="font-bold text-sm sm:text-base text-white truncate">${escapeHtml(team.name)}</h4>
+                        ${statusBadge}
+                    </div>
+
+                    <!-- Tombol Cepat A B C D -->
+                    <div class="grid grid-cols-4 gap-1.5">
+                        ${optionButtonsHtml}
+                    </div>
+
+                    <!-- Info Tambahan Waktu Bantuan / Tombol Reset Pilihan -->
+                    <div class="flex items-center justify-between text-[11px] text-blue-300/80 min-h-[18px]">
+                        <span>${totalLifeline > 0 ? `⏱️ Waktu bantuan: +${totalLifeline.toFixed(2)} dtk` : `Bantuan tersisa: ${3 - Object.values(team.lifelines).filter(Boolean).length}/3`}</span>
+                        ${(isAnsweringPhase && entry.choice !== null) 
+                            ? `<button onclick="clearTeamAnswer('${team.id}')" class="text-amber-400 hover:underline font-semibold cursor-pointer">Ubah</button>` 
+                            : ''}
+                    </div>
+
+                    <!-- Bar 3 Lifelines -->
+                    <div class="flex items-center gap-1.5 pt-1 border-t border-blue-900/50">
+                        ${lifelinesHtml}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('answered-counter').textContent = `${answeredCount} / ${gameState.teams.length} Kelompok Menjawab`;
+        }
+
+        // =========================================================================
+        // 10. PERHITUNGAN KLASEMEN, CHECKPOINT (SOAL 5), & FINALE (SOAL 10)
+        // =========================================================================
+        function calculateStandings(maxQuestionNumber) {
+            return gameState.teams.map(team => {
+                let correctCount = 0;
+                let totalTime = 0;
+                let answeredQuestions = 0;
+
+                for (let q = 1; q <= maxQuestionNumber; q++) {
+                    const h = team.history[q];
+                    if (h) {
+                        if (h.isCorrect) correctCount++;
+                        totalTime += (h.answerTime + h.lifelineTime);
+                        answeredQuestions++;
+                    }
+                }
+
+                const avgTime = answeredQuestions > 0 ? (totalTime / answeredQuestions) : 0;
+
+                return {
+                    ...team,
+                    correctCount,
+                    totalTime: parseFloat(totalTime.toFixed(2)),
+                    avgTime: parseFloat(avgTime.toFixed(2))
+                };
+            }).sort((a, b) => {
+                // 1. Jawaban benar terbanyak
+                if (b.correctCount !== a.correctCount) {
+                    return b.correctCount - a.correctCount;
+                }
+                // 2. Total waktu tercepat
+                return a.totalTime - b.totalTime;
+            });
+        }
+
+        function openCheckpointScreen() {
+            playSound('fanfare');
+            document.getElementById('header-stage-badge').textContent = 'Checkpoint Babak 1';
+            showScreen('screen-checkpoint');
+
+            const standings = calculateStandings(5);
+            const tbody = document.getElementById('checkpoint-table-body');
+            tbody.innerHTML = '';
+
+            standings.forEach((team, idx) => {
+                const rank = idx + 1;
+                const rankBadge = rank === 1 ? '🥇 1' : (rank === 2 ? '🥈 2' : (rank === 3 ? '🥉 3' : `#${rank}`));
+                const rowBg = rank === 1 ? 'bg-gold-500/10' : '';
+
+                const lfBadges = `
+                    <div class="flex items-center justify-center gap-1.5 text-xs">
+                        <span title="Tanya Komunitas" class="px-2 py-0.5 rounded ${team.lifelines.audience ? 'bg-slate-800 text-slate-500 line-through' : 'bg-blue-900/70 text-blue-200 border border-blue-400/40'}">🗣️</span>
+                        <span title="Doa Dulu 50:50" class="px-2 py-0.5 rounded ${team.lifelines.doa ? 'bg-slate-800 text-slate-500 line-through' : 'bg-purple-900/70 text-purple-200 border border-purple-400/40'}">🙏</span>
+                        <span title="Bantuan Teman" class="px-2 py-0.5 rounded ${team.lifelines.friend ? 'bg-slate-800 text-slate-500 line-through' : 'bg-emerald-900/70 text-emerald-200 border border-emerald-400/40'}">🤝</span>
+                    </div>
+                `;
+
+                tbody.innerHTML += `
+                    <tr class="${rowBg} hover:bg-navy-800/40 transition">
+                        <td class="py-3.5 px-4 text-center font-display font-black text-base text-gold-300">${rankBadge}</td>
+                        <td class="py-3.5 px-4 font-bold text-white text-base">${escapeHtml(team.name)}</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-extrabold">
+                                ${team.correctCount} / 5
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-mono font-bold text-gold-300 text-base">${team.totalTime.toFixed(2)} dtk</td>
+                        <td class="py-3.5 px-4 text-right font-mono text-blue-200 hidden sm:table-cell">${team.avgTime.toFixed(2)} dtk</td>
+                        <td class="py-3.5 px-4 text-center">${lfBadges}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function continueToRound2() {
+            showScreen('screen-game');
+            loadQuestion(5); // Index 5 = Soal ke-6
+        }
+
+        function openFinaleScreen() {
+            playSound('fanfare');
+            document.getElementById('header-stage-badge').textContent = 'Hasil Akhir Blessionaire';
+            showScreen('screen-finale');
+            startConfetti();
+
+            const standings = calculateStandings(10);
+
+            // 1. Render Podium Juara 1, 2, 3
+            const podiumContainer = document.getElementById('podium-container');
+            podiumContainer.innerHTML = '';
+
+            // Urutan visual podium di desktop: Juara 2 (kiri), Juara 1 (tengah tinggi), Juara 3 (kanan)
+            const podiumOrder = [];
+            if (standings[1]) podiumOrder.push({ data: standings[1], rank: 2, heightClass: 'md:min-h-[210px]', medal: '🥈', border: 'border-slate-300', bg: 'from-slate-800/90 to-navy-900', title: 'JUARA 2' });
+            if (standings[0]) podiumOrder.push({ data: standings[0], rank: 1, heightClass: 'md:min-h-[250px]', medal: '🏆', border: 'border-gold-400 animate-glow', bg: 'from-amber-700/40 via-navy-800 to-navy-900', title: 'JUARA 1 BLESSIONAIRE' });
+            if (standings[2]) podiumOrder.push({ data: standings[2], rank: 3, heightClass: 'md:min-h-[185px]', medal: '🥉', border: 'border-amber-600', bg: 'from-amber-950/70 to-navy-900', title: 'JUARA 3' });
+
+            podiumOrder.forEach(p => {
+                podiumContainer.innerHTML += `
+                    <div class="rounded-3xl p-5 border-2 ${p.border} bg-gradient-to-b ${p.bg} ${p.heightClass} flex flex-col items-center justify-center text-center shadow-2xl space-y-2">
+                        <div class="text-4xl sm:text-5xl">${p.medal}</div>
+                        <span class="px-3 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/50 text-gold-300 text-[11px] font-black uppercase tracking-wider">
+                            ${p.title}
+                        </span>
+                        <h3 class="font-display font-black text-xl sm:text-2xl text-white break-words w-full">
+                            ${escapeHtml(p.data.name)}
+                        </h3>
+                        <div class="pt-1 space-y-0.5">
+                            <p class="text-emerald-300 font-extrabold text-base">${p.data.correctCount} / 10 Benar</p>
+                            <p class="font-mono text-xs text-gold-200">Total Waktu: ${p.data.totalTime.toFixed(2)} dtk</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // 2. Render Tabel Rekapitulasi Lengkap
+            const tbody = document.getElementById('finale-table-body');
+            tbody.innerHTML = '';
+
+            standings.forEach((team, idx) => {
+                const rank = idx + 1;
+                let qDetailsHtml = '<div class="flex flex-wrap items-center justify-center gap-1">';
+                for (let q = 1; q <= 10; q++) {
+                    const h = team.history[q];
+                    const tTotal = h ? (h.answerTime + h.lifelineTime).toFixed(1) : '0.0';
+                    const pillColor = h && h.isCorrect 
+                        ? 'bg-emerald-500/25 border-emerald-400/60 text-emerald-200' 
+                        : 'bg-red-500/20 border-red-400/40 text-red-300';
+                    qDetailsHtml += `
+                        <span title="Soal ${q}: Pilihan ${h?.choice || '-'} (${tTotal} dtk)" class="px-1.5 py-0.5 rounded border ${pillColor} text-[10px] font-mono">
+                            S${q}:${h?.choice || '-'} (${tTotal}s)
+                        </span>
+                    `;
+                }
+                qDetailsHtml += '</div>';
+
+                const lfUsedCount = Object.values(team.lifelines).filter(Boolean).length;
+
+                tbody.innerHTML += `
+                    <tr class="${rank === 1 ? 'bg-gold-500/10' : ''} hover:bg-navy-800/40 transition">
+                        <td class="py-3 px-3 text-center font-display font-black text-gold-300">#${rank}</td>
+                        <td class="py-3 px-3 font-bold text-white">${escapeHtml(team.name)}</td>
+                        <td class="py-3 px-3 text-center font-extrabold text-emerald-300">${team.correctCount} / 10</td>
+                        <td class="py-3 px-3 text-right font-mono font-bold text-gold-300">${team.totalTime.toFixed(2)} dtk</td>
+                        <td class="py-3 px-3 text-center text-xs text-blue-200">${lfUsedCount}/3 dipakai</td>
+                        <td class="py-3 px-3">${qDetailsHtml}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function resetFullGame() {
+            stopConfetti();
+            stopStopwatch();
+            stopSuspenseLoop();
+            document.getElementById('header-stage-badge').textContent = 'Persiapan Lobby';
+            showScreen('screen-lobby');
+            renderLobbyTeams();
+        }
+
+        // =========================================================================
+        // 11. MODAL PANDUAN & NOTIFIKASI TOAST NON-BLOCKING
+        // =========================================================================
+        function toggleRulesModal(show) {
+            const modal = document.getElementById('rules-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function showToast(message) {
+            const existing = document.getElementById('blessionaire-toast');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.id = 'blessionaire-toast';
+            toast.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-navy-800 border-2 border-gold-400 text-white font-semibold text-sm shadow-2xl flex items-center gap-2.5';
+            toast.innerHTML = `<span class="text-gold-400">ℹ️</span><span>${escapeHtml(message)}</span>`;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                if (toast.parentNode) toast.remove();
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // =========================================================================
+        // 12. ANIMASI KONFETI EMAS & BIRU UNTUK LAYAR PEMENANG
+        // =========================================================================
+        let confettiAnimId = null;
+        let confettiParticles = [];
+
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#facc15', '#eab308', '#fde047', '#38bdf8', '#ffffff', '#34d399'];
+            confettiParticles = Array.from({ length: 140 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                w: Math.random() * 10 + 6,
+                h: Math.random() * 6 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                speedY: Math.random() * 3 + 2,
+                speedX: (Math.random() - 0.5) * 2,
+                angle: Math.random() * 360,
+                spin: (Math.random() - 0.5) * 8
+            }));
+
+            function renderConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                confettiParticles.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.angle += p.spin;
+
+                    if (p.y > canvas.height) {
+                        p.y = -20;
+                        p.x = Math.random() * canvas.width;
+                    }
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.angle * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                confettiAnimId = requestAnimationFrame(renderConfetti);
+            }
+
+            renderConfetti();
+        }
+
+        function stopConfetti() {
+            if (confettiAnimId) {
+                cancelAnimationFrame(confettiAnimId);
+                confettiAnimId = null;
+            }
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti-canvas');
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+
+        // Inisialisasi awal saat halaman dimuat
+        window.onload = function() {
+            renderLobbyTeams();
+        };
+    </script>
+</body>
+</html>
